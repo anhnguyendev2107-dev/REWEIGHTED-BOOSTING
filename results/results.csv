@@ -1,0 +1,25 @@
+dataset,model,acc_mean,acc_std,sec_per_fit
+BreastCancer,SAMME (AdaBoost),0.9525,0.0219,0.080
+BreastCancer,Reweighted-AdaBoost (ours),0.9561,0.0235,0.115
+BreastCancer,GBDT,0.9508,0.0212,0.141
+BreastCancer,Reweighted-GBDT (ours),0.9490,0.0195,0.162
+Wine,SAMME (AdaBoost),0.9325,0.0383,0.035
+Wine,Reweighted-AdaBoost (ours),0.9325,0.0383,0.059
+Wine,GBDT,0.9214,0.0328,0.081
+Wine,Reweighted-GBDT (ours),0.9214,0.0328,0.113
+Digits,SAMME (AdaBoost),0.9093,0.0183,0.401
+Digits,Reweighted-AdaBoost (ours),0.9087,0.0182,0.503
+Digits,GBDT,0.9605,0.0062,4.869
+Digits,Reweighted-GBDT (ours),0.9605,0.0062,5.146
+Connect-4,SAMME (AdaBoost),0.7473,0.0024,2.397
+Connect-4,Reweighted-AdaBoost (ours),0.7520,0.0023,2.709
+Connect-4,GBDT,0.7290,0.0023,6.825
+Connect-4,Reweighted-GBDT (ours),0.7293,0.0021,7.229
+Ablation-Ada/Full,"Full      (g1=1.0, g2=0.05)",0.9098,0.0178,0.618
+Ablation-Ada/No,"No L_pos  (g1=0.0, g2=0.05)",0.9104,0.0172,0.616
+Ablation-Ada/No,"No L_sum  (g1=1.0, g2=0.0 )",0.9098,0.0178,0.615
+Ablation-Ada/Neither,"Neither   (g1=0.0, g2=0.0 )",0.9093,0.0183,0.619
+Ablation-GBDT/Full,"Full      (g1=1.0, g2=0.05)",0.9605,0.0062,5.319
+Ablation-GBDT/No,"No L_pos  (g1=0.0, g2=0.05)",0.9605,0.0062,5.322
+Ablation-GBDT/No,"No L_sum  (g1=1.0, g2=0.0 )",0.9605,0.0062,5.312
+Ablation-GBDT/Neither,"Neither   (g1=0.0, g2=0.0 )",0.9605,0.0062,5.318

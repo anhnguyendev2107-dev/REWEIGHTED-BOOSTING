@@ -1,0 +1,62 @@
+
+======================================================================
+  Breast Cancer — binary (569 samples, 30 features)
+======================================================================
+  SAMME (AdaBoost)                  0.9525 ± 0.0219   (0.08s/fit)
+  Reweighted-AdaBoost (ours)        0.9561 ± 0.0235   (0.12s/fit)
+  GBDT                              0.9508 ± 0.0212   (0.14s/fit)
+  Reweighted-GBDT (ours)            0.9490 ± 0.0195   (0.16s/fit)
+
+======================================================================
+  Wine — 3 classes (178 samples, 13 features)
+======================================================================
+  SAMME (AdaBoost)                  0.9325 ± 0.0383   (0.03s/fit)
+  Reweighted-AdaBoost (ours)        0.9325 ± 0.0383   (0.06s/fit)
+  GBDT                              0.9214 ± 0.0328   (0.08s/fit)
+  Reweighted-GBDT (ours)            0.9214 ± 0.0328   (0.11s/fit)
+
+======================================================================
+  Digits — 10 classes (1797 samples, 64 features)
+======================================================================
+  SAMME (AdaBoost)                  0.9093 ± 0.0183   (0.40s/fit)
+  Reweighted-AdaBoost (ours)        0.9087 ± 0.0182   (0.50s/fit)
+  GBDT                              0.9605 ± 0.0062   (4.87s/fit)
+  Reweighted-GBDT (ours)            0.9605 ± 0.0062   (5.15s/fit)
+
+======================================================================
+  Connect-4 — 3 classes (~67K samples, 42 features) — UCI/OpenML
+======================================================================
+  Loaded Connect-4: X=(67557, 42), classes=3
+  SAMME (AdaBoost)                  0.7473 ± 0.0024   (2.40s/fit)
+  Reweighted-AdaBoost (ours)        0.7520 ± 0.0023   (2.71s/fit)
+  GBDT                              0.7290 ± 0.0023   (6.82s/fit)
+  Reweighted-GBDT (ours)            0.7293 ± 0.0021   (7.23s/fit)
+
+======================================================================
+  Ablation L_pos / L_sum — Digits (10 classes)
+======================================================================
+
+  ReweightedAdaBoost (SGD lr=0.01, n_iter=500):
+  Full      (g1=1.0, g2=0.05)       0.9098 ± 0.0178   (0.62s/fit)
+  No L_pos  (g1=0.0, g2=0.05)       0.9104 ± 0.0172   (0.62s/fit)
+  No L_sum  (g1=1.0, g2=0.0 )       0.9098 ± 0.0178   (0.61s/fit)
+  Neither   (g1=0.0, g2=0.0 )       0.9093 ± 0.0183   (0.62s/fit)
+
+  ReweightedGBDT (SGD lr=0.05, n_iter=500):
+  Full      (g1=1.0, g2=0.05)       0.9605 ± 0.0062   (5.32s/fit)
+  No L_pos  (g1=0.0, g2=0.05)       0.9605 ± 0.0062   (5.32s/fit)
+  No L_sum  (g1=1.0, g2=0.0 )       0.9605 ± 0.0062   (5.31s/fit)
+  Neither   (g1=0.0, g2=0.0 )       0.9605 ± 0.0062   (5.32s/fit)
+
+======================================================================
+  Loss convergence curve (Wine, single train/test split)
+======================================================================
+
+  Reweighted-AdaBoost  train=0.9859  test=0.9722
+  Reweighted-GBDT      train=1.0000  test=0.9722
+
+  Loss curves saved to loss_curves.png
+
+  Results saved to results.csv
+
+Done.

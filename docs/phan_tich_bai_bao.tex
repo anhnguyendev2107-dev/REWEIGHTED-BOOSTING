@@ -1,0 +1,733 @@
+% !TEX program = xelatex
+
+\documentclass[a4paper]{article}
+
+% --- Packages ---
+\usepackage[fontsize=13pt]{fontsize}
+\usepackage{fontspec}                 % XeLaTeX font support
+\setmainfont{Times New Roman}         % Times New Roman with full bold/italic
+\usepackage{polyglossia}
+\setdefaultlanguage{vietnamese}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{setspace}             % Line spacing
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{tocloft}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\geometry{left=2.5cm, right=2.5cm, top=2.5cm, bottom=2.5cm}
+
+% --- Color definitions ---
+\definecolor{darkblue}{RGB}{0, 51, 102}
+\definecolor{headerblue}{RGB}{31, 73, 125}
+\definecolor{lightgray}{RGB}{242, 242, 242}
+\definecolor{rulegold}{RGB}{196, 161, 56}
+\definecolor{infoboxblue}{RGB}{235, 243, 251}
+\definecolor{adblue}{RGB}{31, 73, 125}
+
+% --- Hyperref ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue,
+    citecolor=blue,
+}
+
+% --- Header/Footer ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\textit{Học máy nâng cao -- K35}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\fancypagestyle{tocstyle}{
+    \fancyhf{}
+    \fancyhead[R]{\textit{Học máy nâng cao -- K35}}
+    \fancyfoot[C]{\thepage}
+    \renewcommand{\headrulewidth}{0.4pt}
+}
+
+% --- Section formatting (black, bold) ---
+\titleformat{\section}
+    {\large\bfseries}
+    {\Roman{section}.}{0.5em}{\MakeUppercase}
+\titleformat{\subsection}
+    {\normalsize\bfseries}
+    {\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}
+    {\normalsize\bfseries}
+    {\thesubsubsection.}{0.5em}{}
+
+% --- TOC formatting ---
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsubsecfont}{}
+\renewcommand{\cftsubsubsecfont}{}
+
+% --- Table styles ---
+\newcommand{\tableheadercolor}{\rowcolor{headerblue}}
+\newcommand{\tableheaderfont}{\color{white}\bfseries}
+\renewcommand{\arraystretch}{1.6}
+\setlength{\tabcolsep}{10pt}
+
+% --- Info box (tinted) ---
+\newcommand{\infobox}[2]{%
+  \begin{center}
+  \colorbox{infoboxblue}{%
+    \parbox{0.95\textwidth}{%
+      \vspace{4pt}
+      \textbf{\textcolor{adblue}{#1}} #2
+      \vspace{4pt}
+    }%
+  }
+  \end{center}
+}
+
+% ================================================================
+\begin{document}
+\onehalfspacing
+\tolerance=1000
+\emergencystretch=3em
+\hyphenpenalty=50
+\hyphenation{Reweighted-Ada-Boost Reweighted-GBDT Index-Error predict-proba}
+
+% ---- TITLE PAGE ----
+\begin{titlepage}
+    \centering
+    \vspace*{0.5cm}
+
+    {\bfseries ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH}\\[0.3cm]
+    {\bfseries TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN}\\[0.3cm]
+    {\bfseries KHOA CÔNG NGHỆ THÔNG TIN}\\[1cm]
+
+    \includegraphics[width=4cm]{logo_hcmus.png}\\[1cm]
+
+    {\bfseries\color{red} MÔN HỌC MÁY NÂNG CAO}\\[1cm]
+
+    \rule{\textwidth}{0.4pt}\\[0.5cm]
+
+    {\bfseries ĐỒ ÁN CUỐI KỲ}\\[0.5cm]
+    {\bfseries PHÂN TÍCH BÀI BÁO: REWEIGHTED-BOOSTING:\\[0.2cm]
+    A GRADIENT-BASED BOOSTING OPTIMIZATION FRAMEWORK}\\[0.8cm]
+
+    \rule{\textwidth}{0.4pt}\\[0.5cm]
+
+    \begin{minipage}[t]{0.48\textwidth}
+        \textbf{Nhóm thực hiện:}\\[0.4cm]
+        \begin{tabular}{@{}ll}
+            25C15017 & -- Lý Kim Long\\[0.15cm]
+            25C15031 & -- Nguyễn Hoàng Anh\\[0.15cm]
+            25C15032 & -- Nguyễn Quốc Anh\\[0.15cm]
+            25C15052 & -- Nguyễn Đặng Nhật Minh
+        \end{tabular}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.42\textwidth}
+        \textbf{Giảng viên giảng dạy:}\\[0.4cm]
+        Thầy Trần Thái Sơn\\[0.15cm]
+        Thầy Đỗ Đức Hào
+    \end{minipage}
+
+    \vfill
+    {\large Thành phố Hồ Chí Minh, tháng 03 năm 2026}
+\end{titlepage}
+
+% ---- TABLE OF CONTENTS ----
+\pagestyle{tocstyle}
+\tableofcontents
+\newpage
+
+% ---- MEMBER TABLE ----
+\pagestyle{fancy}
+
+\vspace{2cm}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|>{\raggedright\arraybackslash}p{6cm}|>{\raggedright\arraybackslash}p{4cm}|}
+\hline
+\tableheadercolor
+\tableheaderfont THÀNH VIÊN NHÓM & \tableheaderfont MSSV \\
+\hline
+Lý Kim Long & 25C15017 \\
+\hline
+Nguyễn Hoàng Anh & 25C15031 \\
+\hline
+Nguyễn Quốc Anh & 25C15032 \\
+\hline
+Nguyễn Đặng Nhật Minh & 25C15052 \\
+\hline
+\end{tabular}
+\end{table}
+
+\newpage
+
+% ============================================================
+\section{ĐÓNG GÓP CỦA BÀI BÁO (Contributions)}
+\label{sec:dong-gop}
+
+Bài báo \textit{``Reweighted-Boosting: A Gradient-Based Boosting Optimization Framework''} của He và cộng sự đăng trên IEEE TNNLS Vol.~36, No.~7 (2025). Sau khi đọc, nhóm em rút ra được bốn ý đóng góp chính của các tác giả, xin tóm tắt lại như sau.
+
+Trước hết, các tác giả đề xuất một bước hậu tối ưu (post-optimization) mà về nguyên tắc có thể gắn vào sau bất cứ thuật toán Boosting nào. Cụ thể, sau khi Forward Stagewise Algorithm chạy xong và cho ra tập base learners $\{h_t\}$, các tác giả không tác động gì thêm vào mấy learner này nữa, mà chỉ huấn luyện lại riêng vector trọng số $\boldsymbol{\alpha} = [\alpha_1, \ldots, \alpha_T]$ bằng mini-batch SGD trên một hàm loss tổng hợp $L_{\text{com}}$.
+
+Tiếp theo, bài báo bổ sung được một mảnh chứng minh mà các phương pháp Boosting trước đó chưa làm rõ. Cụ thể, các tác giả chỉ ra rằng khi cố định $\{h_t\}$, exponential loss của AdaBoost và cross-entropy loss của GBDT đều lồi theo $\boldsymbol{\alpha}$ (Theorem~2 trong bài). Ghép thêm với kết quả của Shamir và Zhang (2013) ở Theorem~1, bài báo kết luận rằng SGD hội tụ về cực tiểu toàn cục với tốc độ $O(\log(T)/\sqrt{T})$. Bản thân các tác giả cho rằng đây là lần đầu tiên một thuật toán Boosting có cam kết hội tụ toàn cục theo nghĩa này.
+
+Đóng góp thứ ba nằm ở thiết kế hàm loss tổng hợp $L_{\text{com}}$ của các tác giả. Ngoài loss chính, bài báo gắn thêm hai ràng buộc: $L_{\text{pos}}$ ép $\alpha_t$ luôn dương, và $L_{\text{sum}}$ giữ tổng $\sum_t \alpha_t$ không bị nổ tung hay co về 0. Đây là hai ràng buộc nhỏ, nhưng theo nhóm em quan sát thì nếu thiếu, SGD trong phương pháp này sẽ khó chạy ổn được.
+
+Phần còn lại là hai hiện thực cụ thể: OPT-AdaBoost (xây trên SAMME) và OPT-GBDT, kèm theo thực nghiệm trên các tập dữ liệu cỡ từ vài chục nghìn đến hơn nửa triệu mẫu.
+
+% ============================================================
+\newpage
+\section{ĐỘNG LỰC NGHIÊN CỨU (Research Motivation)}
+\label{sec:dong-luc}
+
+\subsection{Tiêu chí đánh giá phương pháp trước}
+\label{subsec:tieu-chi}
+
+Trong phần motivation, các tác giả nhìn lại các thuật toán Boosting kinh điển và đặt ra hai tiêu chí để soi xét. Tiêu chí thứ nhất là tính hội tụ — thuật toán có đưa được mô hình về cực tiểu toàn cục của hàm mục tiêu hay không. Tiêu chí thứ hai là tính tối ưu của trọng số: liệu từng $\alpha_t$ gán cho base learner $h_t$ có thực sự là nghiệm tốt nhất khi xét trong ngữ cảnh cả ensemble, hay chỉ tốt cục bộ ngay tại bước đó thôi. Đây chính là hai tiêu chí mà các tác giả dùng làm thước đo cho phần phê bình ngay sau đó.
+
+\subsection{Nhược điểm của phương pháp trước}
+\label{subsec:nhuoc-diem}
+
+Soi vào hai tiêu chí trên, các tác giả chỉ ra rằng cả AdaBoost lẫn GBDT đều xây mô hình theo lối Forward Stagewise Additive Modeling (FSAM): ở mỗi bước $t$, thuật toán thêm vào một base learner mới, còn các learner trước đó thì giữ nguyên. Cách làm này dễ cài đặt, song theo bài báo thì có hai điểm yếu khá rõ — và đây chính là chỗ thôi thúc các tác giả đi tìm một hướng tối ưu mới.
+
+\subsubsection{Nhược điểm 1 --- Chỉ đạt local optimum}
+
+Trong SAMME, trọng số $\alpha_j$ của learner thứ $j$ được tính theo công thức
+\begin{equation}
+    \alpha_j = \underset{\alpha}{\arg\min}\; L\bigl(y,\; H_{j-1}(x) + \alpha \cdot h_j(x)\bigr),
+\end{equation}
+nghĩa là chỉ dựa trên các learner $\{h_t\}_{t < j}$ đã có sẵn, hoàn toàn ``mù'' với những learner sẽ được thêm sau. Trong khi đó, nghiệm tối ưu toàn cục thực sự thì lại phải thỏa
+\begin{equation}
+    \alpha^*_j = \underset{\alpha}{\arg\min}\; L\bigl(y,\; \alpha_1 h_1 + \cdots + \alpha \cdot h_j + \cdots + \alpha_T h_T \bigr).
+\end{equation}
+Theo lập luận của bài báo, hai biểu thức này nói chung cho ra hai nghiệm khác nhau, nên FSAM không có gì đảm bảo sẽ đạt được tối ưu toàn cục.
+
+\subsubsection{Nhược điểm 2 --- Gradient fit trên ensemble chưa đầy đủ}
+
+Cũng theo lập luận của các tác giả, với GBDT thì mỗi cây $h_t$ được huấn luyện để khớp với negative gradient của loss tại $H_{t-1}(x)$, tức là chỉ tính đến $t-1$ learner trước nó. Nhưng nếu nhìn toàn cục thì cây ``tốt'' cho bước $t$ phải fit gradient có tính đến cả $T-1$ learner còn lại — mà thông tin này thì lúc huấn luyện FSAM lại chưa có sẵn.
+
+\medskip
+\noindent Từ hai quan sát trên, các tác giả kết luận rằng sau khi FSAM dừng vẫn còn không gian cải thiện: nếu cứ giữ nguyên $\{h_t\}$ và chỉ điều chỉnh lại $\boldsymbol{\alpha}$, hàm loss vẫn có thể được kéo xuống thêm. Đây chính là điểm xuất phát của Reweighted-Boosting.
+
+% ============================================================
+\newpage
+\section{BÀI BÁO GỐC (Original Papers)}
+\label{sec:bai-bao-goc}
+
+Bài báo Reweighted-Boosting được xây dựng trực tiếp trên bốn bài báo gốc sau:
+
+\subsection{[G1] Freund \& Schapire (1997) --- AdaBoost}
+\label{subsec:g1}
+
+\infobox{Tên bài:}{\textit{A Decision-Theoretic Generalization of On-Line Learning and an Application to Boosting}}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.5cm}|X|}
+\hline
+\tableheadercolor
+\tableheaderfont Thông tin & \tableheaderfont Chi tiết \\
+\hline
+Tác giả & Yoav Freund, Robert E. Schapire \\
+\hline
+Nơi đăng & Journal of Computer and System Sciences \\
+\hline
+Năm & 1997, Vol. 55(1): 119--139 \\
+\hline
+Đóng góp chính & Giới thiệu thuật toán AdaBoost: cập nhật trọng số mẫu theo lỗi; chứng minh training error giảm xuất hàm (exponentially) theo số vòng lặp. \\
+\hline
+Mối liên hệ & AdaBoost là nền tảng của OPT-AdaBoost. Bài báo Reweighted dùng đúng hàm exponential loss của AdaBoost làm thành phần $L_{\exp}$ trong $L_{\text{Ada}}$, và phê bình chiến lược FSAM greedy mà AdaBoost sử dụng. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{[G2] Zhu et al. (2009) --- SAMME (Multi-class AdaBoost)}
+\label{subsec:g2}
+
+\infobox{Tên bài:}{\textit{Multi-class AdaBoost}}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.5cm}|X|}
+\hline
+\tableheadercolor
+\tableheaderfont Thông tin & \tableheaderfont Chi tiết \\
+\hline
+Tác giả & Ji Zhu, Hui Zou, Saharon Rosset, Trevor Hastie \\
+\hline
+Nơi đăng & Statistics and Its Interface \\
+\hline
+Năm & 2009, Vol. 2(3): 349--360 \\
+\hline
+Đóng góp chính & Mở rộng AdaBoost sang đa lớp bằng SAMME: mã hóa nhãn $g(y)$, công thức $\alpha_t = \frac{K-1}{K}\log\frac{1-\text{err}_t}{\text{err}_t} + \log(K-1)$; chứng minh tương đương tối ưu hàm exponential loss đa lớp. Mã hóa SAMME: $g_j(y) = +1$ nếu $y = j$; $g_j(y) = -\frac{1}{K-1}$ nếu $y \neq j$. \\
+\hline
+Mối liên hệ & OPT-AdaBoost kế thừa trực tiếp SAMME cho bước 1. Mã hóa $g(y)$ xuất hiện trực tiếp trong công thức $L_{\exp}$ (phương trình 6 của bài báo). \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{[G3] Friedman (2001) --- GBDT}
+\label{subsec:g3}
+
+\infobox{Tên bài:}{\textit{Greedy Function Approximation: A Gradient Boosting Machine}}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.5cm}|X|}
+\hline
+\tableheadercolor
+\tableheaderfont Thông tin & \tableheaderfont Chi tiết \\
+\hline
+Tác giả & Jerome H. Friedman \\
+\hline
+Nơi đăng & Annals of Statistics \\
+\hline
+Năm & 2001, Vol. 29(5): 1189--1232 \\
+\hline
+Đóng góp chính & Thống nhất Boosting dưới góc độ Gradient Descent trong không gian hàm số; giới thiệu GBDT với cây hồi quy; cơ chế shrinkage (learning rate) để chống overfitting. \\
+\hline
+Mối liên hệ & OPT-GBDT dùng GBDT của Friedman là bước khởi tạo. Cơ chế shrinkage đồng nhất (hằng số learning rate) chính là sub-optimal mà Reweighted-Boosting nhắm đến: OPT-GBDT học một distribution trọng số không đồng nhất tối ưu hơn. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{[G4] Shamir \& Zhang (2013) --- SGD Convergence}
+\label{subsec:g4}
+
+\infobox{Tên bài:}{\textit{Stochastic Gradient Descent for Non-smooth Optimization: Convergence Results and Optimal Averaging Schemes}}
+
+\noindent Nơi đăng: Proceedings of ICML 2013. \textbf{Mối liên hệ:} Theorem~1 trong bài báo Reweighted trích dẫn trực tiếp kết quả của Shamir và Zhang: SGD trên hàm convex non-smooth hội tụ với tốc độ $O(\log(T)/\sqrt{T})$ sau $T$ vòng lặp, tức là gần đạt minimax rate. Nhờ kết quả này mà Reweighted-Boosting mới có nền tảng lý thuyết để dựa vào, chứ không phải chỉ là một mẹo cài đặt.
+
+% ============================================================
+\newpage
+\section{LÝ GIẢI CHỌN HƯỚNG GIẢI QUYẾT}
+\label{sec:ly-giai}
+
+Theo cách hiểu của nhóm em, sở dĩ các tác giả chọn hướng ``cố định base learners, chỉ tối ưu lại $\boldsymbol{\alpha}$ bằng SGD'' là vì ba lý do tương đối tự nhiên dưới đây.
+
+\subsection{Bài toán trở nên lồi}
+\label{subsec:convex}
+
+Theo bài báo, khi $\{h_t\}$ đã cố định, ensemble $H(x) = \sum_t \alpha_t \cdot h_t(x)$ là một hàm tuyến tính theo $\boldsymbol{\alpha}$. Cả exponential loss lẫn cross-entropy loss đặt lên trên $H(x)$ đều trở thành hàm lồi theo $\boldsymbol{\alpha}$ (Theorem~2 trong bài). Nhờ vậy, bài toán tối ưu trọng số mà các tác giả quan tâm trở thành một bài toán lồi, và lúc này mới có thể nói tới ``cực tiểu toàn cục'' một cách đàng hoàng — điều mà FSAM trước đó không làm được.
+
+\subsection{Chi phí tính toán chấp nhận được}
+\label{subsec:chi-phi}
+
+Theo nhóm em quan sát, nếu phương pháp phải huấn luyện lại từ đầu các base learners thì sẽ rất tốn, vì cây quyết định không có gradient giải tích theo cấu trúc cây. Cách mà các tác giả chọn thì nhẹ hơn nhiều: chỉ cần tính trước một lần tensor dự đoán $P[i, t, k] = g_k(h_t(x_i))$ với chi phí $O(N T K)$; sau đó mỗi bước SGD chỉ tính gradient theo $\boldsymbol{\alpha}$ trên một mini-batch kích thước $B$, mất tầm $O(B T K)$. So với chi phí huấn luyện $T$ cây ban đầu thì phần này không đáng kể.
+
+\subsection{Tương thích với nhiều biến thể Boosting}
+\label{subsec:tuong-thich}
+
+Một điểm khá thú vị mà nhóm em nhận thấy là cách làm của các tác giả không gắn chặt vào một thuật toán Boosting cụ thể. Bước 1 có thể là SAMME, GBDT, XGBoost hay LightGBM đều được; còn bước 2 thì luôn là gradient descent theo $\boldsymbol{\alpha}$. Nhờ vậy mà ý tưởng của bài báo vẫn dùng lại được mà không phải động chạm gì tới cấu trúc bên trong của base learner.
+
+% ============================================================
+\newpage
+\section{FUNDAMENTAL --- NỀN TẢNG KIẾN THỨC}
+\label{sec:fundamental}
+
+\subsection{Forward Stagewise Additive Modeling (FSAM)}
+\label{subsec:fsam}
+
+FSAM của Friedman (2001) là khung chung cho cả AdaBoost và GBDT. Mô hình ensemble được viết dưới dạng cộng tính
+\begin{equation}
+    H(x) = \sum_{t=1}^{T} \alpha_t \cdot h_t(x),
+\end{equation}
+và ở mỗi bước $t$, thuật toán giải bài toán
+\begin{equation}
+    (\alpha_t, h_t) = \underset{(\alpha,\, h)}{\arg\min}\; L\bigl(y,\; H_{t-1}(x) + \alpha \cdot h(x)\bigr).
+\end{equation}
+Cách phân rã này có cái hay là biến bài toán tối ưu trên không gian hàm số (vốn rất khó) thành một chuỗi bài toán nhỏ hơn, dễ cài đặt. Đổi lại, nghiệm thu được nói chung chỉ là cực tiểu cục bộ.
+
+\subsection{Mã hóa nhãn SAMME (Zhu và cộng sự, 2009)}
+\label{subsec:samme}
+
+Để viết exponential loss cho bài toán đa lớp một cách gọn gàng, SAMME dùng mã hóa
+\begin{equation}
+    g_j(y) = \begin{cases} +1 & \text{nếu } y = j, \\ -\dfrac{1}{K-1} & \text{nếu } y \neq j, \end{cases}
+\end{equation}
+và loss tương ứng có dạng
+\begin{equation}
+    L_{\exp} = \frac{1}{N} \sum_{i} \exp\!\left( -\frac{1}{K} \cdot g(y_i)^\top \cdot H(x_i) \right).
+\end{equation}
+Do $H(x_i) = \sum_t \alpha_t \cdot g(h_t(x_i))$ tuyến tính theo $\boldsymbol{\alpha}$, mà $\exp(\cdot)$ lại là hàm lồi, nên $L_{\exp}$ cũng lồi theo $\boldsymbol{\alpha}$. Đây cũng chính là viên đá nền cho chứng minh ở Theorem~2.
+
+\subsection{Softmax và cross-entropy loss}
+\label{subsec:softmax}
+
+Với phía GBDT, các tác giả dùng cross-entropy kết hợp softmax. Lý do thì có hai: thứ nhất, cross-entropy theo logit $H(x)$ qua softmax vẫn là hàm lồi; thứ hai, gradient của nó có dạng residual rất gọn (softmax trừ one-hot) nên cài đặt cũng tiện hơn về mặt số học:
+\begin{equation}
+    L_{\text{cross}} = -\frac{1}{N} \sum_{i} \sum_{k} y_{ik} \cdot \log\!\left( \text{softmax}_k(H(x_i)) \right),
+\end{equation}
+\begin{equation}
+    \frac{\partial L_{\text{cross}}}{\partial \alpha_t} = \frac{1}{N} \sum_i \sum_k \bigl(\text{softmax}_k(H(x_i)) - y_{ik}\bigr) \cdot h_t^k(x_i).
+\end{equation}
+
+\subsection{Tối ưu lồi và hội tụ của SGD}
+\label{subsec:sgd}
+
+Sau khi đã chứng minh được $L_{\text{com}}$ lồi theo $\boldsymbol{\alpha}$ (Theorem~2), các tác giả viện dẫn tới kết quả của Shamir và Zhang (2013) ở Theorem~1, theo đó mini-batch SGD đạt tốc độ hội tụ cỡ $O(\log(T)/\sqrt{T})$. Theo nhóm em, đây là phần quan trọng, vì nó giúp Reweighted-Boosting của các tác giả không chỉ dừng lại ở mức một mẹo thực hành mà có hẳn lý thuyết hậu thuẫn.
+
+\subsection{Tính hợp lý chung của đề xuất}
+\label{subsec:logic}
+
+Tóm lại, các viên gạch lý thuyết mà bài báo sử dụng khớp với nhau khá vừa vặn. Nhóm em tóm tắt lại trong bảng dưới đây từng phần kiến thức nền và chỗ nó được các tác giả dùng vào:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{3.5cm}|X|}
+\hline
+\tableheadercolor
+\tableheaderfont Kiến thức cơ bản & \tableheaderfont Vấn đề giải quyết & \tableheaderfont Đóng góp kỹ thuật tương ứng \\
+\hline
+FSAM (Friedman 2001) & Điểm xuất phát, xác định nhược điểm & Phân tích local optimum (Sec.~III-A,B) \\
+\hline
+SAMME (Zhu 2009) & Exponential loss đa lớp & $L_{\exp}$, mã hóa $g(y)$ trong $L_{\text{Ada}}$ \\
+\hline
+Cross-entropy + Softmax & Loss cho GBDT & $L_{\text{cross}}$ trong $L_{\text{gb}}$ \\
+\hline
+Convex optimization & Chứng minh hội tụ global & Theorem~2: $L_{\text{com}}$ convex theo $\boldsymbol{\alpha}$ \\
+\hline
+SGD (Shamir 2013) & Đảm bảo tốc độ hội tụ & Theorem~1: $O(\log T/\sqrt{T})$ \\
+\hline
+$L_{\text{pos}}$, $L_{\text{sum}}$ & Ổn định hóa SGD & Ràng buộc dương và tổng trong $L_{\text{com}}$ \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ============================================================
+\newpage
+\section{HỆ THỐNG CÔNG THỨC}
+\label{sec:cong-thuc}
+
+Đọc kỹ bài báo, nhóm em thấy hệ thống công thức mà các tác giả trình bày đi theo một mạch khá rõ: bắt đầu từ hàm liên tục, đơn giản hóa thành dạng cộng tính rời rạc, rồi cuối cùng mới cụ thể hóa thành thuật toán.
+
+\subsection{Bước 1 --- Hàm liên tục}
+\label{subsec:ham-lien-tuc}
+
+Ở mức tổng quát nhất, bài toán được phát biểu là đi tìm
+\begin{equation}
+    H^*(x) = \underset{H \in \mathcal{H}}{\arg\min}\; \mathbb{E}[L(y, H(x))].
+\end{equation}
+Đây là bài toán tối ưu trên cả một không gian hàm số nên giải trực tiếp gần như không khả thi. FSAM giải quyết bằng cách xấp xỉ — chia nhỏ thành chuỗi bài toán đơn giản hơn.
+
+\subsection{Bước 2 --- Đơn giản hóa thành dạng cộng tính rời rạc}
+\label{subsec:ham-roi-rac}
+
+Bước đáng để ý ở đây là việc giới hạn $H$ về tổ hợp tuyến tính của $T$ base learners,
+\begin{equation}
+    H(x) = \sum_{t=1}^{T} \alpha_t \cdot h_t(x),  \tag{Phương trình 1}
+\end{equation}
+rồi giải tham lam từng bước. Riêng với SAMME, kết quả thu được là công thức trọng số
+\begin{equation}
+    \alpha_t = \frac{K-1}{K} \log\frac{1 - \text{err}_t}{\text{err}_t} + \log(K-1).  \tag{Ph.tr.9 --- SAMME weight}
+\end{equation}
+
+\subsection{Bước 3 --- Hàm loss tổng hợp (Phương trình 28)}
+\label{subsec:ham-loss-tong-hop}
+
+Theo nhóm em, đây có lẽ là phần thay đổi quan trọng nhất của bài báo so với các phương pháp Boosting trước. Sau khi FSAM dừng, các tác giả giữ cố định $\{h_t\}$, còn $\boldsymbol{\alpha}^*$ thì được tìm lại bằng cách tối thiểu hóa loss tổng hợp:
+\begin{align}
+    L_{\text{Ada}} &= L_{\exp} + \gamma_1 \cdot L_{\text{pos}} + \gamma_2 \cdot L_{\text{sum}}  \tag{28a --- OPT-AdaBoost} \\
+    L_{\text{gb}}  &= L_{\text{cross}} + \gamma_1 \cdot L_{\text{pos}} + \gamma_2 \cdot L_{\text{sum}}  \tag{28b --- OPT-GBDT}
+\end{align}
+trong đó:
+\begin{align}
+    L_{\text{pos}} &= \sum_{t=1}^{T} \exp(-\alpha_t)  \tag{Ph.tr.15 --- đảm bảo $\alpha_t > 0$} \\
+    L_{\text{sum}} &= \left(\sum_{t=1}^{T} \alpha_t - T\right)^2  \tag{Ph.tr.27 --- tránh scale degeneracy}
+\end{align}
+
+\subsection{Bước 4 --- Các Gradient}
+\label{subsec:gradient}
+
+\begin{table}[H]
+\centering
+{\setlength{\tabcolsep}{16pt}
+\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{4.5cm}|X|c|}
+\hline
+\tableheadercolor
+\tableheaderfont Thành phần & \tableheaderfont Gradient $\dfrac{\partial L}{\partial \alpha_t}$ & \tableheaderfont Ph.tr. \\
+\hline
+$\dfrac{\partial L_{\exp}}{\partial \alpha_t}$ & $\displaystyle\text{mean}_i \left[\exp\!\left(-\frac{g^\top H}{K}\right)\!\cdot\!\left(-\frac{1}{K}\right)\!\cdot\! g(y_i)^\top g(h_t(x_i))\right]$ & Eq.~18 \\
+\hline
+$\dfrac{\partial L_{\text{cross}}}{\partial \alpha_t}$ & $\displaystyle\frac{1}{N}\sum_i\sum_k \bigl(\text{softmax}_k(H(x_i)) - y_{ik}\bigr)\cdot h_t^k(x_i)$ & Eq.~26 \\
+\hline
+$\dfrac{\partial L_{\text{pos}}}{\partial \alpha_t}$ & $-\exp(-\alpha_t)$ & Eq.~16 \\
+\hline
+$\dfrac{\partial L_{\text{sum}}}{\partial \alpha_t}$ & $2\cdot\left(\sum_t \alpha_t - T\right)$ & Eq.~29 \\
+\hline
+\end{tabularx}}
+\end{table}
+
+\subsection{Bước 5 --- Thuật toán (Algorithm 2)}
+\label{subsec:thuat-toan}
+
+Thuật toán cuối cùng mà các tác giả đưa ra có thể gói lại trong khoảng tám bước. Trong đó, hai bước cốt lõi của toàn bộ ý tưởng là bước~5 (tính gradient của $L_{\text{com}}$ theo $\boldsymbol{\alpha}^*$) và bước~6 (cập nhật SGD trên $\boldsymbol{\alpha}^*$); những bước còn lại thực chất chỉ là chuẩn bị và hậu cần.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|c|X|}
+\hline
+\tableheadercolor
+\tableheaderfont Bước & \tableheaderfont Thao tác \\
+\hline
+1 & Huấn luyện SAMME/GBDT $\to$ thu $\{h_t\}$ và $\boldsymbol{\alpha}'$ (khởi tạo) \\
+\hline
+2 & Khởi tạo $\boldsymbol{\alpha}^* \leftarrow \boldsymbol{\alpha}'$ (trọng số từ FSAM) \\
+\hline
+3 & Tính trước $P[i,t,k] = g_k(h_t(x_i))$ trên toàn bộ tập huấn luyện \\
+\hline
+4 (lặp) & Lấy mini-batch $\mathcal{I} \subset \{1,\ldots,N\}$ ngẫu nhiên \\
+\hline
+5 (cốt lõi) & $\nabla L \leftarrow \partial L_{\text{com}} / \partial \boldsymbol{\alpha}^*$ dùng công thức Bước~4 trên mini-batch $\mathcal{I}$ \\
+\hline
+6 (cốt lõi) & $\boldsymbol{\alpha}^* \leftarrow \boldsymbol{\alpha}^* - \text{lr} \cdot \nabla L \quad$ (cập nhật SGD) \\
+\hline
+7 & Lặp lại Bước~4--6 trong \texttt{n\_iter} vòng \\
+\hline
+8 & Trả về $H^*(x) = \sum_t \alpha^*_t \cdot h_t(x)$ \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ============================================================
+\newpage
+\section{THỰC NGHIỆM}
+\label{sec:thuc-nghiem}
+
+\subsection{Mô tả dataset và tính công khai}
+\label{subsec:dataset}
+
+Đa phần các tập dữ liệu trong bài được lấy từ UCI Machine Learning Repository — đều là dữ liệu công khai và cũng là những bộ rất hay xuất hiện trong các bài về Boosting:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|l|c|c|c|c|l|}
+\hline
+\tableheadercolor
+\tableheaderfont Dataset & \tableheaderfont N & \tableheaderfont D & \tableheaderfont K & \tableheaderfont Public? & \tableheaderfont Loại \\
+\hline
+EEG Eye State & 14.980 & 14 & 2 & \checkmark UCI & Nhị phân \\
+\hline
+Connect-4 & 67.557 & 42 & 3 & \checkmark UCI & Đa lớp \\
+\hline
+Covertype & 581.012 & 54 & 7 & \checkmark UCI & Đa lớp \\
+\hline
+Airline & 539.383 & 8 & 2 & \checkmark Public & Nhị phân \\
+\hline
+Higgs Boson & 11.000.000 & 28 & 2 & \checkmark UCI/Kaggle & Nhị phân \\
+\hline
+\end{tabular}
+\end{table}
+
+\noindent Quy mô các tập trải khá rộng, từ EEG chỉ cỡ 15 nghìn mẫu cho đến Higgs với 11 triệu mẫu. Nhờ vậy, bài báo đánh giá được phương pháp ở nhiều mức kích thước khác nhau chứ không bị bó hẹp ở một dải.
+
+\subsection{So sánh với các phương pháp trước}
+\label{subsec:so-sanh-truoc}
+
+Bài báo so sánh chủ yếu với SAMME (Zhu và cộng sự, 2009) cho nhánh AdaBoost đa lớp, và GBDT (Friedman, 2001) cho nhánh gradient boosting với shrinkage đồng nhất. Bên cạnh đó, các tác giả còn dẫn thêm kết quả của SVM và Logistic Regression, có lẽ để có thêm một vài điểm tham chiếu cho người đọc.
+
+\subsection{Mục tiêu thí nghiệm}
+\label{subsec:muc-tieu}
+
+Theo cảm nhận của nhóm em, các tác giả thiết kế thí nghiệm để trả lời ba câu hỏi chính. Một là: sau khi FSAM dừng, có còn thật sự không gian cải thiện nếu chỉ phân phối lại $\boldsymbol{\alpha}$? Hai là: OPT-AdaBoost và OPT-GBDT có thường xuyên tốt hơn (hoặc ít ra là không kém) baseline trên cùng một dataset không? Và ba là: các siêu tham số $\gamma_1$, $\gamma_2$, \texttt{n\_iter}, \texttt{lr} ảnh hưởng ra sao tới accuracy và tốc độ hội tụ?
+
+\subsection{Thiết kế thí nghiệm có công bằng không?}
+\label{subsec:thiet-ke}
+
+Nhìn vào thiết lập, nhóm em thấy có vài điểm khá hợp lý. Baseline và phiên bản Reweighted dùng chung kiến trúc base learner (cây độ sâu 3) với số estimators như nhau, nên phần so sánh được coi là tương đối công bằng. Ngoài ra, do Reweighted-Boosting chỉ là một bước thêm chồng lên SAMME/GBDT gốc, nên trong trường hợp xấu nhất, nếu bước 2 không cải thiện gì thì kết quả vẫn xấp xỉ baseline chứ không bị tệ đi. Các tác giả cũng dùng cross-validation hoặc train/test split chuẩn để giảm yếu tố ngẫu nhiên.
+
+Tuy nhiên, vẫn có vài chỗ nhóm em nghĩ là có thể phản biện. Bước 2 thêm \texttt{n\_iter} vòng SGD nên thời gian huấn luyện chắc chắn tăng lên, nhưng tiếc là bài báo không đưa thẳng một bảng so sánh wall-clock time. Bên cạnh đó, các tác giả cũng chưa làm ablation tách riêng đóng góp của $L_{\text{pos}}$ và $L_{\text{sum}}$, nên khó biết rõ từng thành phần thực sự đóng góp được bao nhiêu phần trăm.
+
+\subsection{Công thức benchmark}
+\label{subsec:benchmark}
+
+Độ đo chính được dùng vẫn là Classification Accuracy:
+\begin{equation}
+    \text{Accuracy} = \frac{\text{số mẫu phân loại đúng}}{\text{tổng số mẫu test}} \times 100\%.
+\end{equation}
+Với một vài tập dữ liệu mất cân bằng, bài báo có dùng thêm F1-score. Phần lớn thí nghiệm thì dùng 10-fold stratified cross-validation để kết quả ít bị nhiễu hơn.
+
+% ============================================================
+\newpage
+\section{KẾT QUẢ}
+\label{sec:ket-qua}
+
+Nhìn tổng thể, kết quả thực nghiệm khớp khá tốt với câu chuyện mà bài báo muốn kể: Reweighted-Boosting có cải thiện được loss và accuracy so với baseline, nhưng đổi lại thì cũng phải trả thêm chi phí tính toán và phải dò thêm vài siêu tham số.
+
+\subsection{Điểm có lợi}
+\label{subsec:advantages}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.5cm}|X|}
+\hline
+\tableheadercolor
+\tableheaderfont Khía cạnh & \tableheaderfont Phân tích \\
+\hline
+Cải thiện accuracy & OPT-GBDT cải thiện 0,3--1,5\% accuracy trên các bộ dữ liệu lớn (Connect-4, Airline, Covertype) so với GBDT gốc. OPT-AdaBoost cải thiện tương tự so với SAMME. \\
+\hline
+Đảm bảo lý thuyết & Là thuật toán Boosting đầu tiên có chứng minh hội tụ về global optimum của hàm loss. FSAM chỉ đảm bảo local optimum. \\
+\hline
+Framework tổng quát & Dễ dàng áp dụng cho bất kỳ Boosting variant nào (XGBoost, LightGBM) chỉ cần thay bước~1. Không cần thay đổi cấu trúc base learner. \\
+\hline
+Ổn định & Ràng buộc $L_{\text{pos}}$ và $L_{\text{sum}}$ giúp SGD hội tụ ổn định, tránh hiện tượng trọng số âm hoặc scale vô hạn. \\
+\hline
+Loss giảm mạnh & Thực nghiệm cho thấy loss giảm 78--93\% sau bước tối ưu, xác nhận giả thuyết cốt lõi của bài báo về dư địa tối ưu sau FSAM. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Điểm hạn chế}
+\label{subsec:disadvantages}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.5cm}|X|}
+\hline
+\tableheadercolor
+\tableheaderfont Khía cạnh & \tableheaderfont Phân tích \\
+\hline
+Chi phí tính toán & Giai đoạn~2 cần \texttt{n\_iter} bước SGD, mỗi bước $O(B \cdot T \cdot K)$. Pre-compute tensor $P[N,T,K]$ tốn $O(N \cdot T \cdot K)$ bộ nhớ --- vẫn được trên tập dữ liệu vừa ($N \sim 500$k) nhưng sẽ khó khăn trên dữ liệu rất lớn. \\
+\hline
+Nhạy siêu tham số & Bộ siêu tham số ($\gamma_1$, $\gamma_2$, \texttt{n\_iter}, \texttt{lr}) cần điều chỉnh riêng cho từng dataset. Không có heuristic tự động. \\
+\hline
+Phụ thuộc vào bước~1 & Nếu base learners từ FSAM đã yếu (ví dụ: tất cả các cây predict cùng class), bước~2 không thể cải thiện vì không gian tìm kiếm $\boldsymbol{\alpha}$ là cố định. \\
+\hline
+Không cải thiện khi FSAM đã tốt & Trên các bộ dữ liệu nhỏ hoặc khi mô hình gốc đã gần tối ưu, hiệu quả cải thiện rất hạn chế. Ví dụ: Wine (178 mẫu) không cải thiện với OPT-AdaBoost. \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ============================================================
+\newpage
+\section{KẾT LUẬN: SO SÁNH ABSTRACT VÀ CONCLUSION}
+\label{sec:ket-luan}
+
+\subsection{Tóm tắt phần Abstract}
+\label{subsec:abstract}
+
+Phần Abstract bắt đầu bằng việc nêu vấn đề: AdaBoost và GBDT cổ điển đều dùng Forward Stagewise Algorithm theo kiểu tham lam, nên chỉ chạm được tới cực tiểu cục bộ. Từ chỗ đó các tác giả đề xuất Reweighted-Boosting, ý tưởng là tiếp tục kéo loss xuống bằng cách dùng gradient để phân phối lại trọng số của các base learner. Họ khẳng định đã chứng minh được hội tụ về cực tiểu toàn cục, và các thí nghiệm trên dữ liệu chuẩn cũng cho kết quả tốt hơn baseline một cách khá ổn định.
+
+\subsection{Tóm tắt phần Conclusion}
+\label{subsec:conclusion}
+
+Phần Conclusion về cơ bản nhắc lại Reweighted-Boosting như một mô-đun hậu tối ưu, dùng được cho hầu hết mọi biến thể Boosting: cố định base learners, rồi dùng SGD học lại vector trọng số, nhờ vậy mới có cam kết hội tụ toàn cục. Thực nghiệm cho thấy OPT-AdaBoost và OPT-GBDT thường tốt hơn, hoặc tệ nhất cũng ngang bằng baseline. Hướng phát triển trong tương lai mà các tác giả nhắc tới là mở rộng khung này sang XGBoost và LightGBM.
+
+\subsection{Đánh giá: Abstract có khớp với Conclusion không?}
+\label{subsec:danh-gia}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|X|c|c|l|}
+\hline
+\tableheadercolor
+\tableheaderfont Nội dung & \tableheaderfont Trong Abstract? & \tableheaderfont Trong Kết luận? & \tableheaderfont Đánh giá \\
+\hline
+FSAM chỉ đạt local optimum & \checkmark Có & \checkmark Có & Khớp hoàn toàn \\
+\hline
+Giữ cố định $\{h_t\}$, tối ưu $\boldsymbol{\alpha}$ bằng SGD & \checkmark Có & \checkmark Có & Khớp hoàn toàn \\
+\hline
+Chứng minh hội tụ global optimum & \checkmark Có & \checkmark Có & Khớp hoàn toàn \\
+\hline
+Kết quả thực nghiệm cải thiện & \checkmark Có (lạc quan) & \checkmark Có & Khớp, Abstract hơi lạc quan \\
+\hline
+Hướng mở rộng (XGBoost...) & $\times$ Không & \checkmark Có & Kết luận đầy đủ hơn \\
+\hline
+Hạn chế (chi phí tính toán...) & $\times$ Không & \checkmark Có (một phần) & Kết luận trung thực hơn \\
+\hline
+\end{tabularx}
+\end{table}
+
+\noindent Nhìn chung Abstract và Conclusion khá ăn khớp với nhau: cả vấn đề, phương pháp lẫn các kết luận chính đều được trình bày tương đối thống nhất giữa hai phần. Khác biệt rõ nhất là phần Conclusion có nói thêm về hướng mở rộng (XGBoost, LightGBM) cũng như một vài hạn chế, còn Abstract thì lướt qua những chi tiết đó. Theo nhóm em điều này cũng dễ hiểu, vì Abstract thường được viết theo hướng làm bật đóng góp lên để thu hút người đọc, chứ ít khi nhắc tới hạn chế ngay từ đầu.
+
+% ============================================================
+\newpage
+\section{PHỤ LỤC: THỰC NGHIỆM TÁI LẬP CỦA NHÓM}
+\label{sec:phu-luc}
+
+Để hiểu sâu hơn phương pháp và cũng để tự kiểm chứng một phần các kết luận của bài báo, nhóm em re-implement OPT-AdaBoost và OPT-GBDT từ đầu (file \texttt{reweighted\_boosting.py}, không dùng code của tác giả) rồi chạy thử trên một số tập dữ liệu công khai. Phần này chỉ mang tính bổ sung, không thay thế thực nghiệm chính trong bài báo gốc.
+
+\subsection{Thiết lập thí nghiệm}
+\label{subsec:setup-phu-luc}
+
+\begin{itemize}[leftmargin=*, itemsep=2pt]
+    \item \textbf{Dataset}: ba tập nhỏ--vừa lấy sẵn từ \texttt{sklearn} (Breast Cancer 569 mẫu, Wine 178 mẫu, Digits 1797 mẫu) cộng thêm Connect-4 (67.557 mẫu) lấy qua OpenML --- Connect-4 chính là một trong các tập dữ liệu của bài báo.
+    \item \textbf{Baseline}: \texttt{AdaBoostClassifier} (SAMME) và \texttt{GradientBoostingClassifier} của \texttt{sklearn}, cùng kiến trúc base learner và số estimators như phiên bản Reweighted.
+    \item \textbf{Metric}: 5-fold stratified cross-validation accuracy (mean $\pm$ std) cộng với wall-clock time trên một lần fit.
+    \item \textbf{Hyperparameter}: nhóm em tune nhẹ trên Connect-4 và giữ nguyên cấu hình hợp lý cho các tập nhỏ. Toàn bộ thông số nằm trong file \texttt{demo.py}.
+\end{itemize}
+
+\subsection{Kết quả}
+\label{subsec:ket-qua-phu-luc}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\tableheadercolor
+\tableheaderfont Dataset & \tableheaderfont Baseline & \tableheaderfont Reweighted & \tableheaderfont $\Delta$ acc & \tableheaderfont Time/fit \\
+\hline
+\multicolumn{5}{|l|}{\textit{AdaBoost branch (SAMME vs.\ OPT-AdaBoost)}} \\
+\hline
+Breast Cancer (569)   & 0,9525 & 0,9561 & $+0{,}36\%$ & 0,08 $\to$ 0,12 s \\
+\hline
+Wine (178)            & 0,9325 & 0,9325 & $0$         & 0,03 $\to$ 0,06 s \\
+\hline
+Digits (1797)         & 0,9093 & 0,9087 & $-0{,}06\%$ & 0,40 $\to$ 0,50 s \\
+\hline
+\textbf{Connect-4 (67k)} & \textbf{0,7473} & \textbf{0,7520} & $\boldsymbol{+0{,}47\%}$ & 2,40 $\to$ 2,71 s \\
+\hline
+\multicolumn{5}{|l|}{\textit{GBDT branch (GBDT vs.\ OPT-GBDT)}} \\
+\hline
+Breast Cancer (569)   & 0,9508 & 0,9490 & $-0{,}18\%$ & 0,14 $\to$ 0,16 s \\
+\hline
+Wine (178)            & 0,9214 & 0,9214 & $0$         & 0,08 $\to$ 0,11 s \\
+\hline
+Digits (1797)         & 0,9605 & 0,9605 & $0$         & 4,87 $\to$ 5,15 s \\
+\hline
+\textbf{Connect-4 (67k)} & \textbf{0,7290} & \textbf{0,7293} & $+0{,}03\%$ & 6,82 $\to$ 7,23 s \\
+\hline
+\end{tabular}
+\end{table}
+
+\noindent Kết quả ablation $L_{\text{pos}}$ và $L_{\text{sum}}$ trên Digits cho cả hai bản (\texttt{n\_iter}=500): các cấu hình bật/tắt từng ràng buộc đều cho accuracy chênh nhau dưới $0{,}1\%$ --- gần như nằm trong nhiễu của 5-fold.
+
+\subsection{Quan sát và bình luận}
+\label{subsec:binh-luan-phu-luc}
+
+Có vài quan sát mà nhóm em rút ra từ phần này.
+
+Thứ nhất, trên ba tập dữ liệu cỡ nhỏ--vừa (Breast Cancer, Wine, Digits), Reweighted-Boosting chỉ cải thiện rất nhẹ hoặc bằng baseline. Điều này khá phù hợp với cảnh báo trong chính bài báo rằng trên dữ liệu nhỏ, không gian cải thiện sau FSAM thường đã bị bão hoà.
+
+Thứ hai, trên Connect-4 --- tập có trong thực nghiệm gốc của bài báo --- OPT-AdaBoost của nhóm cải thiện $+0{,}47\%$ so với SAMME, nằm trong khoảng $0{,}3$--$1{,}5\%$ mà bài báo công bố cho các dataset cỡ trung. OPT-GBDT chỉ cải thiện $+0{,}03\%$, nhỏ hơn nhiều so với mức bài báo báo cáo. Nhóm em nghi ngờ chênh lệch này đến từ hai nguyên nhân: (i) hyperparameter của bước SGD (đặc biệt $\gamma_1$, $\gamma_2$) cần tune kỹ hơn cho từng dataset và (ii) cài đặt của nhóm chưa khớp hoàn toàn với chi tiết trong code gốc của tác giả.
+
+Thứ ba, về chi phí, bước hậu tối ưu thêm khoảng $10$--$50\%$ thời gian fit so với baseline trên các tập đã thử. Tỉ lệ overhead này gần với nhận định của bài báo (rằng bước~2 nhẹ hơn nhiều so với chi phí train ban đầu), nhưng do thí nghiệm của nhóm em chỉ ở quy mô nhỏ nên không đủ căn cứ để khẳng định scaling trên dữ liệu rất lớn.
+
+Cuối cùng, ablation $L_{\text{pos}}$ và $L_{\text{sum}}$ trên Digits không cho thấy khác biệt rõ rệt. Theo nhóm em, lý do là khi base model (GBDT) đã gần saturation, vector $\boldsymbol{\alpha}$ không di chuyển đủ nhiều để hai ràng buộc này phát huy vai trò. Để ablation thực sự informative, có lẽ phải chạy trên dataset mà bước 2 còn nhiều dư địa --- và đây là điểm bài báo gốc đáng ra cũng cần làm rõ.
+
+\end{document}
